@@ -78,7 +78,7 @@ if __name__ == "__main__":
     data = pd.read_csv('dist/report.csv')
 
     # Exclude implementations we are not comparing
-    data = data[~data['implementation'].isin(['ajv-bun', 'hyperjump', 'opis'])]
+    data = data[~data['implementation'].isin(['ajv-bun', 'hyperjump'])]
     data['implementation'] = data['implementation'].replace(IMPL_RENAMES)
 
     # Get schemas that fail on at least one implementation
