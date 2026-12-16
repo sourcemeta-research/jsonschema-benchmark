@@ -132,6 +132,9 @@ jobs:
     needs: [set-implementations, plan, pool-start]
     if: ${{ !cancelled() && needs.set-implementations.result == 'success' && needs.plan.result == 'success' && (needs.pool-start.result == 'success' || needs.pool-start.result == 'skipped') }}
     runs-on: ${{ fromJSON(needs.plan.outputs.runs-on) }}
+    # The slowest job, json-schema-modern, takes up to about two hours on a hosted runner. Without a limit, a job that
+    # hangs holds the run open for GitHub's default of six hours.
+    timeout-minutes: 180
     env:
       BUNDLE_GEMFILE: ${{ github.workspace }}/implementations/json_schemer/Gemfile
     strategy:
@@ -150,6 +153,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      # Most images start from Docker Hub, whose logins from hosted runners fail now and then (401, then 429 for too
+      # many failed logins) and take most of the matrix down at once. mirror.gcr.io is Google's public cache of Docker
+      # Hub: it needs no login, and Docker falls back to Docker Hub for an image the mirror does not have.
+      - name: Pull through Docker Hub's mirror
+        if: ${{ needs.plan.outputs.pooled != 'true' }}
+        run: |
+          config=/etc/docker/daemon.json
+          { sudo cat "$config" 2>/dev/null || echo '{}'; } | jq '."registry-mirrors" = ["https://mirror.gcr.io"]' > "$RUNNER_TEMP/daemon.json"
+          sudo mv "$RUNNER_TEMP/daemon.json" "$config"
+          sudo systemctl restart docker
+          docker info --format 'Registry mirrors: {{.RegistryConfig.Mirrors}}'
       # The CPU of every job is recorded. On the pool it must be the pool's model: a VM size can change hardware.
       - name: Machine
         env:
@@ -189,7 +203,17 @@ jobs:
           BLAZE_BRANCH: ${{ inputs.blaze_branch || 'main' }}
           RUNS: ${{ inputs.runs || 3 }}
           IMPL: ${{ matrix.impl }}
-        run: make RUNS=${RUNS} IMPLEMENTATIONS=${IMPL} dist/report.csv
+        # Building the image downloads base images, packages and releases, which fail now and then for a few minutes:
+        # an Ubuntu mirror in the middle of a sync (which apt does not retry), a Docker Hub or GitHub API outage. The
+        # build is tried again after a pause before the job gives up; the benchmark itself is not repeated.
+        run: |
+          for attempt in 1 2 3; do
+            make IMPLEMENTATIONS=${IMPL} implementations/${IMPL}/.dockertimestamp && break
+            [ "$attempt" = 3 ] && exit 1
+            echo "::warning::Building the ${IMPL} image failed (attempt $attempt), trying again in 2 minutes"
+            sleep 120
+          done
+          make RUNS=${RUNS} IMPLEMENTATIONS=${IMPL} dist/report.csv
 
       - uses: actions/setup-python@v5
         with:
