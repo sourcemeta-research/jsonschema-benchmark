@@ -83,7 +83,7 @@ IMPL_RENAMES = {
     'typed-json': 'typed-json',
 }
 
-impls = list(data.index.get_level_values(0).unique().drop(['ajv', 'hyperjump']).values)
+impls = list(data.index.get_level_values(0).unique().drop(['ajv']).values)
 impls.sort(key=lambda x: IMPL_RENAMES.get(x, x).lower())
 
 cols = "|".join("c" * (len(impls) + 1))
