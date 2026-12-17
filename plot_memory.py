@@ -47,6 +47,7 @@ IMPL_RENAMES = {
     'jschon': 'jschon',
     'gojsonschema': 'gojsonschema',
     'justinrainbow': 'justinrainbow/json-schema',
+    'opis': 'Opis',
     'json-schema-modern': 'JSON::Schema::Modern',
     'harrel-json-schema': 'json-schema (harrel)',
     'json-schema-react': 'json-schema (georgeakulov)',
@@ -69,7 +70,7 @@ if __name__ == "__main__":
     data = pd.read_csv('dist/report.csv')
 
     # Exclude implementations we are not comparing
-    data = data[~data['implementation'].isin(['ajv-bun', 'hyperjump', 'opis'])]
+    data = data[~data['implementation'].isin(['ajv-bun'])]
     data['implementation'] = data['implementation'].replace(IMPL_RENAMES)
 
     # Exclujde any failed implementations
