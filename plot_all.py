@@ -51,6 +51,7 @@ IMPL_RENAMES = {
     'jschon': 'jschon',
     'gojsonschema': 'gojsonschema',
     'justinrainbow': 'justinrainbow/json-schema',
+    'opis': 'Opis',
     'json-schema-modern': 'JSON::Schema::Modern',
     'harrel-json-schema': 'json-schema (harrel)',
     'json-schema-react': 'json-schema (georgeakulov)',
