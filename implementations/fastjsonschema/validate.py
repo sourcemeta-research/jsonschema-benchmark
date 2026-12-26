@@ -54,17 +54,22 @@ def main():
     cold_start = time.perf_counter_ns()
     valid = validate_all(validator, instances)
     cold = time.perf_counter_ns() - cold_start
+    if not valid:
+        return 1
 
     iterations = -(-MAX_WARMUP_TIME // max(cold, 1))
     for _ in range(min(iterations, WARMUP_ITERATIONS)):
-        validate_all(validator, instances)
+        if not validate_all(validator, instances):
+            return 1
 
     warm_start = time.perf_counter_ns()
-    validate_all(validator, instances)
+    valid = validate_all(validator, instances)
     warm = time.perf_counter_ns() - warm_start
+    if not valid:
+        return 1
 
     print(f"{cold},{warm},{compile_},{parse}")
-    return 0 if valid else 1
+    return 0
 
 
 if __name__ == "__main__":

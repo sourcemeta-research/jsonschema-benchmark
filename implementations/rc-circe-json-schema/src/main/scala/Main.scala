@@ -55,21 +55,22 @@ object Main {
     val compileTime = System.nanoTime() - compileStart
 
     val coldStart = System.nanoTime()
-    val valid = validateAll(validator, instances, true)
+    var valid = validateAll(validator, instances, true)
     val cold = System.nanoTime() - coldStart
+    if (!valid) sys.exit(1)
 
     val iterations = (MaxWarmupTime + math.max(cold, 1L) - 1) / math.max(cold, 1L)
     var w = 0L
     while (w < math.min(iterations, WarmupIterations)) {
-      validateAll(validator, instances, false)
+      if (!validateAll(validator, instances, false)) sys.exit(1)
       w += 1
     }
 
     val warmStart = System.nanoTime()
-    validateAll(validator, instances, false)
+    valid = validateAll(validator, instances, false)
     val warm = System.nanoTime() - warmStart
+    if (!valid) sys.exit(1)
 
     println(s"$cold,$warm,$compileTime,$parse")
-    sys.exit(if (valid) 0 else 1)
   }
 }

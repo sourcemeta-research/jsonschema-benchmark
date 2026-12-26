@@ -47,12 +47,17 @@ fun main(args: Array<String>) {
     // Run some warmup iterations
     val iterations: ULong = kotlin.math.ceil(MAX_WARMUP_TIME.toDouble() / (coldEnd - coldStart)).toULong()
     repeat(kotlin.math.min(iterations, WARMUP_ITERATIONS).toInt()) {
-        validateAll(schema, docs)
+        if (!validateAll(schema, docs)) {
+            System.exit(1)
+        }
     }
 
     val warmStart = System.nanoTime()
-    validateAll(schema, docs)
+    val warmValid = validateAll(schema, docs)
     val warmEnd = System.nanoTime()
+    if (!warmValid) {
+        System.exit(1)
+    }
 
     println("${coldEnd - coldStart},${warmEnd - warmStart},${compileEnd - compileStart},${parseEnd - parseStart}")
 }

@@ -88,7 +88,11 @@ static int Validate(string schemaPath, string instancesPath)
     for (long i = 0; i < MinWarmupIterations || Nanoseconds(warmupStart, Stopwatch.GetTimestamp()) < WarmupTime; i++)
     {
         long passStart = Stopwatch.GetTimestamp();
-        ValidateAll(schema, instances);
+        if (!ValidateAll(schema, instances))
+        {
+            return 1;
+        }
+
         warm = Nanoseconds(passStart, Stopwatch.GetTimestamp());
     }
 

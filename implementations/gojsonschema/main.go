@@ -92,18 +92,23 @@ func main() {
 	coldStart := time.Now()
 	valid := validateAll(schema, instances, true)
 	coldDuration := time.Since(coldStart)
-
-	iterations := (maxWarmupTime-1)/max(coldDuration.Nanoseconds(), 1) + 1
-	for i := int64(0); i < min(iterations, warmupIterations); i++ {
-		validateAll(schema, instances, false)
-	}
-
-	warmStart := time.Now()
-	validateAll(schema, instances, false)
-	warmDuration := time.Since(warmStart)
-
-	fmt.Printf("%d,%d,%d,%d\n", coldDuration.Nanoseconds(), warmDuration.Nanoseconds(), compileDuration.Nanoseconds(), parseDuration.Nanoseconds())
 	if !valid {
 		os.Exit(1)
 	}
+
+	iterations := (maxWarmupTime-1)/max(coldDuration.Nanoseconds(), 1) + 1
+	for i := int64(0); i < min(iterations, warmupIterations); i++ {
+		if !validateAll(schema, instances, false) {
+			os.Exit(1)
+		}
+	}
+
+	warmStart := time.Now()
+	valid = validateAll(schema, instances, false)
+	warmDuration := time.Since(warmStart)
+	if !valid {
+		os.Exit(1)
+	}
+
+	fmt.Printf("%d,%d,%d,%d\n", coldDuration.Nanoseconds(), warmDuration.Nanoseconds(), compileDuration.Nanoseconds(), parseDuration.Nanoseconds())
 }

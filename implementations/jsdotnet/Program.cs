@@ -38,16 +38,24 @@ var valid = ValidateAll(schema, docs);
 stopWatch.Stop();
 TimeSpan coldTs = stopWatch.Elapsed;
 
+if (!valid) {
+  Environment.Exit(1);
+}
+
 var iterations = (int) Math.Ceiling(((double) MaxWarmupTime) / coldTs.TotalNanoseconds);
 for (int i = 0; i < Math.Min(iterations, WarmupIterations); i++) {
-  ValidateAll(schema, docs);
+  if (!ValidateAll(schema, docs)) {
+    Environment.Exit(1);
+  }
 }
 
 stopWatch.Restart();
-ValidateAll(schema, docs);
+valid = ValidateAll(schema, docs);
 stopWatch.Stop();
 TimeSpan warmTs = stopWatch.Elapsed;
+if (!valid) {
+  Environment.Exit(1);
+}
 
 // Output file time and exit
 Console.WriteLine(coldTs.TotalNanoseconds + "," + warmTs.TotalNanoseconds + "," + compileTs.TotalNanoseconds + "," + parseTs.TotalNanoseconds);
-Environment.Exit(valid ? 0 : 1);

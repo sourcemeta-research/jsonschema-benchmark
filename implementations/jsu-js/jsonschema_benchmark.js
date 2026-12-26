@@ -57,6 +57,10 @@ export default async function main()
         if (!checker(v, "", null))
             errors++
     const cold_delay = performance.now() - cold_start  // ms
+    if (errors) {
+        check_model_free()
+        process.exit(1)
+    }
 
     // warm-up so as to trigger JIT
     const WARMUP_MAX_TIME = 10.0  // seconds
@@ -69,14 +73,20 @@ export default async function main()
 
     for (let i = 0; i < warmup_iterations; i++)
         for (const v of values)
-            checker(v, '', null)
+            if (!checker(v, '', null)) {
+                check_model_free()
+                process.exit(1)
+            }
 
     // warm run
     if (debug)
         console.error("hot run")
     const start = performance.now()
     for (const v of values)
-        checker(v, "", null)
+        if (!checker(v, "", null)) {
+            check_model_free()
+            process.exit(1)
+        }
     const delay = performance.now() - start  // ms
 
     console.error(`js validation: pass=${values.length - errors} fail=${errors}`,
@@ -86,7 +96,7 @@ export default async function main()
                 ',' + (1000000.0 * parse_delay).toFixed(0))
 
     check_model_free()
-    process.exit(errors ? 1 : 0)
+    process.exit(0)
 }
 
 main()

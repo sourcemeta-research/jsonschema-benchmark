@@ -87,11 +87,16 @@ func main() {
 	// Warmup
 	iterations := math.Ceil(float64(MaxWarmupTime) / float64(coldDuration.Nanoseconds()))
 	for _ = range int64(min(iterations, WarmupIterations)) {
-		validateAll(instances, sch)
+		if err := validateAll(instances, sch); err != nil {
+			log.Fatalf("Validation failed: %v", err)
+		}
 	}
 
 	warmStart := time.Now()
-	validateAll(instances, sch)
+	err = validateAll(instances, sch)
+	if err != nil {
+		log.Fatalf("Validation failed: %v", err)
+	}
 	warmDuration := time.Since(warmStart)
 
 	// Print timing
