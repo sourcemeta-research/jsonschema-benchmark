@@ -68,12 +68,17 @@ public class App {
     // Warmup
     long iterations = (long) Math.ceil(((double) MAX_WARMUP_TIME) / (coldEnd - coldStart));
     for (long i = 0; i < Math.min(iterations, WARMUP_ITERATIONS); i++) {
-      validateAll(schema, docs);
+      if (!validateAll(schema, docs)) {
+        System.exit(1);
+      }
     }
 
     Long warmStart = System.nanoTime();
-    validateAll(schema, docs);
+    boolean warmValid = validateAll(schema, docs);
     Long warmEnd = System.nanoTime();
+    if (!warmValid) {
+      System.exit(1);
+    }
 
     System.out.println(
         (coldEnd - coldStart)

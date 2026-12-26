@@ -46,14 +46,16 @@ benchmark.main = do
       coldStart = benchmark.now()
       valid = validateAll schema instances
       cold = benchmark.now() - coldStart
+      if valid then () else bug "an instance is invalid"
 
       iterations = Int.truncate0 ((maxWarmupTime + Int.max cold +1 - +1) / Int.max cold +1)
-      benchmark.repeat (Nat.min iterations warmupIterations) do validateAll schema instances
+      benchmark.repeat (Nat.min iterations warmupIterations) do
+        if validateAll schema instances then () else bug "an instance is invalid"
 
       warmStart = benchmark.now()
-      _ = validateAll schema instances
+      valid = validateAll schema instances
       warm = benchmark.now() - warmStart
+      if valid then () else bug "an instance is invalid"
 
       printLine (nanos cold ++ "," ++ nanos warm ++ "," ++ nanos compile ++ "," ++ nanos parse)
-      if valid then () else bug "an instance is invalid"
     _ -> bug "Usage: benchmark <schema.json> <instances.jsonl>"

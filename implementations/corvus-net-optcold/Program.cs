@@ -81,11 +81,18 @@ static int Validate(string schemaPath, string instancesPath)
     long iterations = 1 + ((MaxWarmupTime - 1) / Math.Max(cold, 1));
     for (long i = 0; i < Math.Min(iterations, WarmupIterations); i++)
     {
-        ValidateAll(evaluator, instances);
+        if (!ValidateAll(evaluator, instances))
+        {
+            return 1;
+        }
     }
 
     long warmStart = Stopwatch.GetTimestamp();
-    ValidateAll(evaluator, instances);
+    if (!ValidateAll(evaluator, instances))
+    {
+        return 1;
+    }
+
     long warmEnd = Stopwatch.GetTimestamp();
 
     Console.WriteLine($"{cold},{Nanoseconds(warmStart, warmEnd)},{Nanoseconds(compileStart, compileEnd)},{Nanoseconds(parseStart, parseEnd)}");

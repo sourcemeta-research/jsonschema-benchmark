@@ -37,13 +37,14 @@ compile = now - compile_start
 cold_start = now
 valid = validate_all(validator, instances)
 cold = now - cold_start
+exit(1) unless valid
 
 iterations = (MAX_WARMUP_TIME.to_f / [cold, 1].max).ceil
-[iterations, WARMUP_ITERATIONS].min.times { validate_all(validator, instances) }
+[iterations, WARMUP_ITERATIONS].min.times { exit(1) unless validate_all(validator, instances) }
 
 warm_start = now
-validate_all(validator, instances)
+valid = validate_all(validator, instances)
 warm = now - warm_start
+exit(1) unless valid
 
 puts "#{cold},#{warm},#{compile},#{parse}"
-exit(valid ? 0 : 1)

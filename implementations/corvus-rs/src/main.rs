@@ -49,16 +49,24 @@ fn main() -> ExitCode {
     let cold_start = Instant::now();
     let valid = validate_all(&validator, &instances);
     let cold = cold_start.elapsed().as_nanos();
+    if !valid {
+        return ExitCode::FAILURE;
+    }
 
     let iterations = MAX_WARMUP_TIME.div_ceil(cold.max(1));
     for _ in 0..iterations.min(WARMUP_ITERATIONS) {
-        std::hint::black_box(validate_all(&validator, &instances));
+        if !std::hint::black_box(validate_all(&validator, &instances)) {
+            return ExitCode::FAILURE;
+        }
     }
 
     let warm_start = Instant::now();
-    std::hint::black_box(validate_all(&validator, &instances));
+    let valid = std::hint::black_box(validate_all(&validator, &instances));
     let warm = warm_start.elapsed().as_nanos();
+    if !valid {
+        return ExitCode::FAILURE;
+    }
 
     println!("{cold},{warm},{compile},{parse}");
-    if valid { ExitCode::SUCCESS } else { ExitCode::FAILURE }
+    ExitCode::SUCCESS
 }

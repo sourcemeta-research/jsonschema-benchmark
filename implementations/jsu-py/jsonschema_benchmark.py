@@ -67,18 +67,26 @@ def jsonschema_benchmark():
     cold_delay = 1_000_000.0 * (time.clock_gettime(clock) - cold_start)
     log.debug(f"cold delay: {cold_delay:.03f} µs")
 
+    if errors:
+        schema.check_model_free()
+        sys.exit(1)
+
     # warmup runs to trigger a potential JIT?
     warmup = min(1000, 1 + int(10_000_000.0 / cold_delay))
     log.debug(f"warmup loop: {warmup}")
     while warmup > 0:
         for v in values:
-            checker(v, None, None)
+            if not checker(v, None, None):
+                schema.check_model_free()
+                sys.exit(1)
         warmup -= 1
 
     # warm run in µs
     start = time.clock_gettime(clock)
     for v in values:
-        checker(v, None, None)
+        if not checker(v, None, None):
+            schema.check_model_free()
+            sys.exit(1)
     delay = 1_000_000.0 * (time.clock_gettime(clock) - start)
 
     # result for humans
@@ -89,7 +97,7 @@ def jsonschema_benchmark():
     print(f"{int(1000 * cold_delay + 0.5)},{int(1000 * delay + 0.5)},{int(1000 * parse_delay + 0.5)}")
 
     schema.check_model_free()
-    sys.exit(1 if errors else 0)
+    sys.exit(0)
 
 if __name__ == "__main__":
     jsonschema_benchmark()
