@@ -26,17 +26,20 @@ if __name__ == "__main__":
 
     cold_start = time.time_ns()
     for instance in instances:
-        validator.is_valid(instance)
+        if not validator.is_valid(instance):
+            sys.exit(1)
     cold_end = time.time_ns()
 
     iterations = math.ceil(MAX_WARMUP_TIME / (cold_end - cold_start))
     for _ in range(min(iterations, WARMUP_ITERATIONS)):
         for instance in instances:
-            validator.is_valid(instance)
+            if not validator.is_valid(instance):
+                sys.exit(1)
 
     warm_start = time.time_ns()
     for instance in instances:
-        validator.is_valid(instance)
+        if not validator.is_valid(instance):
+            sys.exit(1)
     warm_end = time.time_ns()
 
     print((cold_end - cold_start), ",", (warm_end - warm_start), ",", (compile_end - compile_start), ",", (parse_end - parse_start), sep='')

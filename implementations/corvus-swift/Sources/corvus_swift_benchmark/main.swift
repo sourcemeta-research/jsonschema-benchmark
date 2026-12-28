@@ -44,20 +44,27 @@ do {
     let compile = now() - compileStart
 
     let coldStart = now()
-    let valid = try validateAll(validator, instances)
+    var valid = try validateAll(validator, instances)
     let cold = now() - coldStart
+    if !valid {
+        exit(1)
+    }
 
     let iterations = (maxWarmupTime + max(cold, 1) - 1) / max(cold, 1)
     for _ in 0..<min(iterations, warmupIterations) {
-        _ = try validateAll(validator, instances)
+        if try !validateAll(validator, instances) {
+            exit(1)
+        }
     }
 
     let warmStart = now()
-    _ = try validateAll(validator, instances)
+    valid = try validateAll(validator, instances)
     let warm = now() - warmStart
+    if !valid {
+        exit(1)
+    }
 
     print("\(cold),\(warm),\(compile),\(parse)")
-    exit(valid ? 0 : 1)
 } catch {
     FileHandle.standardError.write("Error during Corvus benchmark: \(error)\n".data(using: .utf8)!)
     exit(1)

@@ -39,13 +39,16 @@ compile <- now() - compile_start
 cold_start <- now()
 valid <- validate_all(validator, instances)
 cold <- now() - cold_start
+if (!valid) quit(save = "no", status = 1L)
 
 iterations <- min(ceiling(max_warmup_time / max(cold, 1)), warmup_iterations)
-for (i in seq_len(iterations)) validate_all(validator, instances)
+for (i in seq_len(iterations)) {
+  if (!validate_all(validator, instances)) quit(save = "no", status = 1L)
+}
 
 warm_start <- now()
-valid <- validate_all(validator, instances) && valid
+valid <- validate_all(validator, instances)
 warm <- now() - warm_start
+if (!valid) quit(save = "no", status = 1L)
 
 cat(sprintf("%.0f,%.0f,%.0f,%.0f\n", cold, warm, compile, parse))
-quit(save = "no", status = if (valid) 0L else 1L)

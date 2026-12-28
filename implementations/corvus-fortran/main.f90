@@ -67,19 +67,21 @@ program corvus_fortran_benchmark
   call system_clock(cold_start)
   valid = validate_all(.true.)
   call system_clock(cold_end)
+  if (.not. valid) error stop 1
 
   iterations = 1 + (MAX_WARMUP_TIME - 1) / max(ns(cold_start, cold_end), 1_int64)
   do i = 1, min(iterations, WARMUP_ITERATIONS)
     ignored = validate_all(.false.)
+    if (.not. ignored) error stop 1
   end do
 
   call system_clock(warm_start)
-  ignored = validate_all(.false.)
+  valid = validate_all(.false.)
   call system_clock(warm_end)
+  if (.not. valid) error stop 1
 
   print "(i0,',',i0,',',i0,',',i0)", ns(cold_start, cold_end), ns(warm_start, warm_end), &
     ns(compile_start, compile_end), ns(parse_start, parse_end)
-  if (.not. valid) error stop 1
 
 contains
 

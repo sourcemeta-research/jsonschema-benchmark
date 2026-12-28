@@ -54,12 +54,17 @@ $cold_duration = $cold_end - $cold_start;
 
 $iterations = ceil(MAX_WARMUP_TIME / $cold_duration);
 for ($i = 0; $i < min(WARMUP_ITERATIONS, $iterations); $i++) {
-  validate_all($validator, $schema_id, $instances);
+  if (!validate_all($validator, $schema_id, $instances)) {
+    exit(1);
+  }
 }
 
 $warm_start = hrtime(true);
-validate_all($validator, $schema_id, $instances);
+$result = validate_all($validator, $schema_id, $instances);
 $warm_end = hrtime(true);
 $warm_duration = $warm_end - $warm_start;
+if (!$result) {
+  exit(1);
+}
 
 echo $cold_duration . ',' . $warm_duration . ',' . $compile_duration . ',' . $parse_duration . "\n";

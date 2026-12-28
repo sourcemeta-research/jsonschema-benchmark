@@ -67,11 +67,15 @@ int validate(const std::filesystem::path &example) {
 
   const auto iterations = 1 + ((MAX_WARMUP_TIME - 1) / cold_duration.count());
   for (int i = 0; i < std::min(iterations, WARMUP_ITERATIONS); i++) {
-    validate_all(evaluator, instances, schema_template);
+    if (!validate_all(evaluator, instances, schema_template)) {
+      return EXIT_FAILURE;
+    }
   }
 
   const auto warm_start{std::chrono::high_resolution_clock::now()};
-  validate_all(evaluator, instances, schema_template);
+  if (!validate_all(evaluator, instances, schema_template)) {
+    return EXIT_FAILURE;
+  }
   const auto warm_end{std::chrono::high_resolution_clock::now()};
   const auto warm_duration{std::chrono::duration_cast<std::chrono::nanoseconds>(
       warm_end - warm_start)};

@@ -58,8 +58,11 @@ public final class Main {
         long warm = 0;
         for (int i = 0; i < MIN_WARMUP_PASSES || System.nanoTime() < warmupEnd; i++) {
             long start = System.nanoTime();
-            validateAll(v, docs);
+            valid = validateAll(v, docs) && valid;
             warm = System.nanoTime() - start;
+        }
+        if (!valid) {
+            System.exit(1);
         }
 
         System.out.println((coldEnd - coldStart) + "," + warm + "," + (compileEnd - compileStart)

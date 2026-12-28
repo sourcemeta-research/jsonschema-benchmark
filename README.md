@@ -84,7 +84,7 @@ If you believe an included implementation does not meet these criteria, please [
 First, each implementation must have a `Dockerfile` that copies in any necessary scripts and installs dependencies.
 There is also a `version.sh` script that must output the version of the implementation (often extracted from whatever dependency management tool is used).
 If [Bowtie](https://bowtie.report) tests the implementation, a one-line `bowtie` file gives its Bowtie ID (for example `rust-boon`), so that the results site can link to its compliance results; leave it out otherwise.
-The container must print a single line of nanosecond measurements, `cold,warm,compile,parse` (the cold and warm validation runs, the schema compilation, and the parsing of all instances from memory, so that the parse figure excludes file I/O), to standard output and exit with a non-zero status if any instance fails to validate.
+The container must check validation results in both the cold and warm passes. Stopping at the first invalid instance is enough; checking every instance is also fine. If any instance fails to validate, the container must exit with a non-zero status and must not print timings. Only a successful run prints a single line of nanosecond measurements, `cold,warm,compile,parse` (the cold and warm validation runs, the schema compilation, and the parsing of all instances from memory, so that the parse figure excludes file I/O), to standard output.
 Finally, appropriate targets must be added to the `Makefile` to build the Docker container and run the benchmark.
 We will gladly accept pull requests to add new implementations.
 

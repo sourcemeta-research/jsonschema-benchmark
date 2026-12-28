@@ -41,10 +41,19 @@
         valid (validate-all schema instances true)
         cold (- (System/nanoTime) cold-start)
         iterations (quot (+ max-warmup-time (max cold 1) -1) (max cold 1))]
-    (dotimes [_ (min iterations warmup-iterations)] (validate-all schema instances false))
+    (when-not valid
+      (shutdown-agents)
+      (System/exit 1))
+    (dotimes [_ (min iterations warmup-iterations)]
+      (when-not (validate-all schema instances false)
+        (shutdown-agents)
+        (System/exit 1)))
     (let [warm-start (System/nanoTime)
-          _ (validate-all schema instances false)
+          valid (validate-all schema instances false)
           warm (- (System/nanoTime) warm-start)]
+      (when-not valid
+        (shutdown-agents)
+        (System/exit 1))
       (println (str cold "," warm "," compile "," parse))
       (shutdown-agents)
-      (System/exit (if valid 0 1)))))
+      (System/exit 0))))

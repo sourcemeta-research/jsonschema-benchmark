@@ -70,19 +70,26 @@ public final class Main {
         long coldStart = System.nanoTime();
         boolean valid = validateAll(validator, instances, true);
         long coldEnd = System.nanoTime();
+        if (!valid) {
+            System.exit(1);
+        }
 
         long cold = coldEnd - coldStart;
         long iterations = 1 + (MAX_WARMUP_TIME - 1) / Math.max(cold, 1);
         for (long i = 0; i < Math.min(iterations, WARMUP_ITERATIONS); i++) {
-            validateAll(validator, instances, false);
+            if (!validateAll(validator, instances, false)) {
+                System.exit(1);
+            }
         }
 
         long warmStart = System.nanoTime();
-        validateAll(validator, instances, false);
+        valid = validateAll(validator, instances, false);
         long warmEnd = System.nanoTime();
+        if (!valid) {
+            System.exit(1);
+        }
 
         System.out.println(cold + "," + (warmEnd - warmStart) + "," + (compileEnd - compileStart) + ","
                 + (parseEnd - parseStart));
-        System.exit(valid ? 0 : 1);
     }
 }

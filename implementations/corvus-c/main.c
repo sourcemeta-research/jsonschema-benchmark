@@ -105,15 +105,19 @@ int main(int argc, char** argv) {
     long long cold_start = now_ns();
     bool valid = validate_all(v, instances, count, true);
     long long cold_end = now_ns();
+    if (!valid) return 1;
 
     long long cold = cold_end - cold_start;
     long long iterations = 1 + (MAX_WARMUP_TIME - 1) / (cold > 1 ? cold : 1);
     if (iterations > WARMUP_ITERATIONS) iterations = WARMUP_ITERATIONS;
-    for (long long i = 0; i < iterations; i++) validate_all(v, instances, count, false);
+    for (long long i = 0; i < iterations; i++) {
+        if (!validate_all(v, instances, count, false)) return 1;
+    }
 
     long long warm_start = now_ns();
-    validate_all(v, instances, count, false);
+    valid = validate_all(v, instances, count, false);
     long long warm_end = now_ns();
+    if (!valid) return 1;
 
     printf("%lld,%lld,%lld,%lld\n", cold, warm_end - warm_start, compile_end - compile_start, parse_end - parse_start);
 
@@ -124,5 +128,5 @@ int main(int argc, char** argv) {
     free(line_len);
     free(contents);
     free(schema);
-    return valid ? 0 : 1;
+    return 0;
 }

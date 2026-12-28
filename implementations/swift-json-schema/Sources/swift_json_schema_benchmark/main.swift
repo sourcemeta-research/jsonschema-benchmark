@@ -45,20 +45,27 @@ do {
     let compile = now() - compileStart
 
     let coldStart = now()
-    let valid = validateAll(schema, instances)
+    var valid = validateAll(schema, instances)
     let cold = now() - coldStart
+    if !valid {
+        exit(1)
+    }
 
     let iterations = (maxWarmupTime + max(cold, 1) - 1) / max(cold, 1)
     for _ in 0..<min(iterations, warmupIterations) {
-        _ = validateAll(schema, instances)
+        if !validateAll(schema, instances) {
+            exit(1)
+        }
     }
 
     let warmStart = now()
-    _ = validateAll(schema, instances)
+    valid = validateAll(schema, instances)
     let warm = now() - warmStart
+    if !valid {
+        exit(1)
+    }
 
     print("\(cold),\(warm),\(compile),\(parse)")
-    exit(valid ? 0 : 1)
 } catch {
     FileHandle.standardError.write("Error during swift-json-schema benchmark: \(error)\n".data(using: .utf8)!)
     exit(1)

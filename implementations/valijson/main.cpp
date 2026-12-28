@@ -93,19 +93,22 @@ int main(int argc, char** argv) {
         auto cold_start = clock_type::now();
         bool valid = validate_all(validator, schema, instances, true);
         auto cold_end = clock_type::now();
+        if (!valid) return 1;
 
         long long cold = ns(cold_start, cold_end);
         long long iterations = 1 + (MAX_WARMUP_TIME - 1) / std::max(cold, 1LL);
-        for (long long i = 0; i < std::min(iterations, WARMUP_ITERATIONS); i++)
-            validate_all(validator, schema, instances, false);
+        for (long long i = 0; i < std::min(iterations, WARMUP_ITERATIONS); i++) {
+            if (!validate_all(validator, schema, instances, false)) return 1;
+        }
 
         auto warm_start = clock_type::now();
-        validate_all(validator, schema, instances, false);
+        valid = validate_all(validator, schema, instances, false);
         auto warm_end = clock_type::now();
+        if (!valid) return 1;
 
         std::cout << cold << "," << ns(warm_start, warm_end) << "," << ns(compile_start, compile_end) << ","
                   << ns(parse_start, parse_end) << "\n";
-        return valid ? 0 : 1;
+        return 0;
     } catch (const std::exception& e) {
         std::cerr << "Error during valijson benchmark: " << e.what() << "\n";
         return 1;

@@ -56,13 +56,16 @@ local compile = now() - compile_start
 local cold_start = now()
 local valid = validate_all(validator, instances, true)
 local cold = now() - cold_start
+if not valid then os.exit(1) end
 
 local iterations = math.ceil(MAX_WARMUP_TIME / math.max(cold, 1))
-for _ = 1, math.min(iterations, WARMUP_ITERATIONS) do validate_all(validator, instances, false) end
+for _ = 1, math.min(iterations, WARMUP_ITERATIONS) do
+  if not validate_all(validator, instances, false) then os.exit(1) end
+end
 
 local warm_start = now()
-validate_all(validator, instances, false)
+valid = validate_all(validator, instances, false)
 local warm = now() - warm_start
+if not valid then os.exit(1) end
 
 io.write(string.format('%d,%d,%d,%d\n', cold, warm, compile, parse))
-os.exit(valid and 0 or 1)

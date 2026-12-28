@@ -25,13 +25,16 @@ end
 cold_start = System.monotonic_time(:nanosecond)
 valid = validate_all.()
 cold_duration = System.monotonic_time(:nanosecond) - cold_start
+if not valid, do: System.halt(1)
 
 iterations = div(max_warmup_time + max(cold_duration, 1) - 1, max(cold_duration, 1))
-Enum.each(1..min(iterations, warmup_iterations)//1, fn _ -> validate_all.() end)
+Enum.each(1..min(iterations, warmup_iterations)//1, fn _ ->
+  if not validate_all.(), do: System.halt(1)
+end)
 
 warm_start = System.monotonic_time(:nanosecond)
-validate_all.()
+valid = validate_all.()
 warm_duration = System.monotonic_time(:nanosecond) - warm_start
+if not valid, do: System.halt(1)
 
 IO.puts("#{cold_duration},#{warm_duration},#{compile_duration},#{parse_duration}")
-if not valid, do: System.halt(1)

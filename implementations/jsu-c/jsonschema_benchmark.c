@@ -146,18 +146,28 @@ int main(int argc, char* argv[])
             nfail++;
     double cold_delay = now() - cold_start;
     int npass = nvalues - nfail;
+    if (nfail) {
+        check_model_free();
+        return 1;
+    }
 
     // max 1000 warmup runs up to 10 seconds, probably useless
     int ten_secs_loop = 1 + (int) (10000000.0 / cold_delay);
     int warmup = ten_secs_loop < 1000 ? ten_secs_loop : 1000;
     for (int n = warmup; n; n--)
         for (int i = 0; i < nvalues; i++)
-            checker(values[i], NULL, NULL);
+            if (unlikely(!checker(values[i], NULL, NULL))) {
+                check_model_free();
+                return 1;
+            }
 
     // collect performance data
     double start = now();
     for (int i = 0; i < nvalues; i++)
-        checker(values[i], NULL, NULL);
+        if (unlikely(!checker(values[i], NULL, NULL))) {
+            check_model_free();
+            return 1;
+        }
     double delay = now() - start;
 
     // report
@@ -170,5 +180,5 @@ int main(int argc, char* argv[])
 
     check_model_free();
 
-    return nfail? 1: 0;
+    return 0;
 }

@@ -44,17 +44,22 @@ const compileNs = (performance.now() - compileStart) * 1e6;
 const coldStart = performance.now();
 const failed = validateAll(instances, validate);
 const coldNs = (performance.now() - coldStart) * 1e6;
-
-const iterations = Math.min(WARMUP_ITERATIONS, Math.ceil(MAX_WARMUP_TIME / Math.max(coldNs, 1)));
-for (let i = 0; i < iterations; i++) {
-  validateAll(instances, validate);
-}
-
-const warmStart = performance.now();
-validateAll(instances, validate);
-const warmNs = (performance.now() - warmStart) * 1e6;
-
-console.log(`${coldNs.toFixed(0)},${warmNs.toFixed(0)},${compileNs.toFixed(0)},${parseNs.toFixed(0)}`);
 if (failed) {
   process.exit(1);
 }
+
+const iterations = Math.min(WARMUP_ITERATIONS, Math.ceil(MAX_WARMUP_TIME / Math.max(coldNs, 1)));
+for (let i = 0; i < iterations; i++) {
+  if (validateAll(instances, validate)) {
+    process.exit(1);
+  }
+}
+
+const warmStart = performance.now();
+const warmFailed = validateAll(instances, validate);
+const warmNs = (performance.now() - warmStart) * 1e6;
+if (warmFailed) {
+  process.exit(1);
+}
+
+console.log(`${coldNs.toFixed(0)},${warmNs.toFixed(0)},${compileNs.toFixed(0)},${parseNs.toFixed(0)}`);

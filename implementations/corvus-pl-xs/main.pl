@@ -52,13 +52,16 @@ my $compile = now() - $compile_start;
 my $cold_start = now();
 my $valid = validate_all($validator, \@instances);
 my $cold = now() - $cold_start;
+exit(1) unless $valid;
 
 my $iterations = int((MAX_WARMUP_TIME + ($cold > 1 ? $cold : 1) - 1) / ($cold > 1 ? $cold : 1));
-validate_all($validator, \@instances) for 1 .. ($iterations < WARMUP_ITERATIONS ? $iterations : WARMUP_ITERATIONS);
+for (1 .. ($iterations < WARMUP_ITERATIONS ? $iterations : WARMUP_ITERATIONS)) {
+    exit(1) unless validate_all($validator, \@instances);
+}
 
 my $warm_start = now();
-validate_all($validator, \@instances);
+$valid = validate_all($validator, \@instances);
 my $warm = now() - $warm_start;
+exit(1) unless $valid;
 
 print "$cold,$warm,$compile,$parse\n";
-exit($valid ? 0 : 1);

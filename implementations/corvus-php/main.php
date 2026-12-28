@@ -42,15 +42,22 @@ $compile = hrtime(true) - $compile_start;
 $cold_start = hrtime(true);
 $valid = validate_all($validator, $instances);
 $cold = hrtime(true) - $cold_start;
+if (!$valid) {
+    exit(1);
+}
 
 $iterations = (int) ceil(MAX_WARMUP_TIME / max($cold, 1));
 for ($i = 0; $i < min($iterations, WARMUP_ITERATIONS); $i++) {
-    validate_all($validator, $instances);
+    if (!validate_all($validator, $instances)) {
+        exit(1);
+    }
 }
 
 $warm_start = hrtime(true);
-validate_all($validator, $instances);
+$valid = validate_all($validator, $instances);
 $warm = hrtime(true) - $warm_start;
+if (!$valid) {
+    exit(1);
+}
 
 echo "$cold,$warm,$compile,$parse\n";
-exit($valid ? 0 : 1);

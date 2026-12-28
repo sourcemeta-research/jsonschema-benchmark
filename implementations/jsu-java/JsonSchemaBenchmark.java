@@ -123,6 +123,10 @@ public class JsonSchemaBenchmark
             if (!check.call(value))
                 errors++;
         double cold_run = 0.001 * (System.nanoTime() - cold_start);
+        if (errors > 0) {
+            checker.free();
+            System.exit(1);
+        }
 
         // warmup
         int niters = 1 + (int) (10 * 1E6 / cold_run);
@@ -131,14 +135,20 @@ public class JsonSchemaBenchmark
             System.err.println("warmup loop: " + niters);
         while (niters-- > 0)
             for (Object value: values)
-                check.call(value);
+                if (!check.call(value)) {
+                    checker.free();
+                    System.exit(1);
+                }
 
         // measure
         if (debug)
             System.err.println("hot run");
         long start = System.nanoTime();
         for (Object value: values)
-            check.call(value);
+            if (!check.call(value)) {
+                checker.free();
+                System.exit(1);
+            }
         double hot_run = 0.001 * (System.nanoTime() - start);
 
         // show result
@@ -151,6 +161,6 @@ public class JsonSchemaBenchmark
 
         // cleanup
         checker.free();
-        System.exit(errors > 0 ? 1 : 0);
+        System.exit(0);
     }
 }

@@ -65,6 +65,10 @@ for my $j (@$values) {
 }
 my $cold_stop = time;
 my $cold_delay = 1_000_000 * ($cold_stop - $cold_start);  # µs
+if ($errors) {
+    check_model_free();
+    exit 1;
+}
 
 # warmup, at most 10 seconds
 my $max = 1 + int(10_000_000.0 / $cold_delay);
@@ -73,7 +77,10 @@ warn("warmup loop: $n\n") if $debug;
 while ($n--)
 {
     for my $j (@$values) {
-        &$checker($j, '', undef);
+        unless (&$checker($j, '', undef)) {
+            check_model_free();
+            exit 1;
+        }
     }
 }
 
@@ -81,7 +88,10 @@ while ($n--)
 warn("hot run\n") if $debug;
 my $start = time;
 for my $j (@$values) {
-    &$checker($j, '', undef);
+    unless (&$checker($j, '', undef)) {
+        check_model_free();
+        exit 1;
+    }
 }
 my $stop = time;
 my $hot_delay = 1_000_000 * ($stop - $start);  # µs
@@ -97,4 +107,4 @@ print "$ns_cold,$ns_warm,$ns_parse\n";
 
 check_model_free();
 
-exit $errors ? 1 : 0;
+exit 0;

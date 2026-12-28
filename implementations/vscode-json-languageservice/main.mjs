@@ -72,23 +72,26 @@ async function validateSchema(schemaPath, instancePath) {
   const failed = await validateAll(instances, validate);
   const coldEndTime = performance.now();
   const coldDurationNs = (coldEndTime - coldStartTime) * 1e6;
-
-  const iterations = Math.ceil(MAX_WARMUP_TIME / coldDurationNs);
-  for (let i = 0; i < Math.min(iterations, WARMUP_ITERATIONS); i++) {
-    await validateAll(instances, validate);
-  }
-
-  const warmStartTime = performance.now();
-  await validateAll(instances, validate);
-  const warmEndTime = performance.now();
-  const warmDurationNs = (warmEndTime - warmStartTime) * 1e6;
-
-  console.log(coldDurationNs.toFixed(0) + ',' + warmDurationNs.toFixed(0) + ',' + compileDurationNs.toFixed(0) + ',' + parseDurationNs.toFixed(0));
-
-  // Exit with non-zero status on validation failure
   if (failed) {
     process.exit(1);
   }
+
+  const iterations = Math.ceil(MAX_WARMUP_TIME / coldDurationNs);
+  for (let i = 0; i < Math.min(iterations, WARMUP_ITERATIONS); i++) {
+    if (await validateAll(instances, validate)) {
+      process.exit(1);
+    }
+  }
+
+  const warmStartTime = performance.now();
+  const warmFailed = await validateAll(instances, validate);
+  const warmEndTime = performance.now();
+  const warmDurationNs = (warmEndTime - warmStartTime) * 1e6;
+  if (warmFailed) {
+    process.exit(1);
+  }
+
+  console.log(coldDurationNs.toFixed(0) + ',' + warmDurationNs.toFixed(0) + ',' + compileDurationNs.toFixed(0) + ',' + parseDurationNs.toFixed(0));
 }
 
 if (process.argv.length !== 4) {
